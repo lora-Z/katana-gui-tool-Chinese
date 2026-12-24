@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n.svelte';
   import { keyLabel } from '../keys';
   import type { KeySummary } from '../summary';
 
@@ -56,7 +57,7 @@
     {/each}
   </svg>
 
-  <ul class="grid flex-1 gap-1 text-xs" aria-label="Mouse buttons">
+  <ul class="grid flex-1 gap-1 text-xs" aria-label={t('mouse.aria')}>
     {#each ORDER as name (name)}
       {@const s = summarize(name)}
       <li>

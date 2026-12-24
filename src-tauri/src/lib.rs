@@ -125,7 +125,10 @@ pub fn run() {
 
             let settings = storage::load_settings(&handle);
             let project = storage::load(&handle).unwrap_or_else(|_| Project::starter());
-            let supervisor = Supervisor::spawn(tauri::async_runtime::handle().inner(), Options::default());
+            let supervisor = Supervisor::spawn(
+                tauri::async_runtime::handle().inner(),
+                Options { language: settings.language.resolved(), ..Options::default() },
+            );
             let start_on_launch = settings.start_on_launch;
 
             app.manage(AppState {

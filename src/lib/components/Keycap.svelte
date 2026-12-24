@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, withLayerWords } from '../i18n.svelte';
   import { keyLabel } from '../keys';
   import type { KeySummary } from '../summary';
 
@@ -61,10 +62,10 @@
   let spoken = $derived.by(() => {
     const visible = [showLegend ? legend : '', summary.main, summary.sub ?? ''].filter(Boolean).join(' ');
     let explain: string;
-    if (summary.kind === 'default') explain = summary.inherited ? 'normal, from base layer' : 'unchanged';
-    else if (summary.sub) explain = `tap for ${summary.main}, hold for ${summary.sub.replace('⇧ ', 'layer ')}`;
-    else explain = `sends ${summary.main.replace('⇧ ', 'layer ').replace('⇥ ', 'switch to layer ')}`;
-    return `${visible}. ${explain}${summary.inherited && summary.kind !== 'default' ? ', from base layer' : ''}`;
+    if (summary.kind === 'default') explain = summary.inherited ? t('spoken.inherited') : t('spoken.unchanged');
+    else if (summary.sub) explain = t('spoken.tapHold', { tap: summary.main, hold: withLayerWords(summary.sub) });
+    else explain = t('spoken.sends', { what: withLayerWords(summary.main) });
+    return `${visible}. ${explain}${summary.inherited && summary.kind !== 'default' ? t('spoken.fromBase') : ''}`;
   });
 </script>
 

@@ -19,5 +19,6 @@ mod types;
 pub use process::{find_kanata, kanata_version};
 pub use supervisor::{Options, Supervisor};
 pub use types::{
-    LaunchSpec, LogLine, LogStream, RunnerError, RunnerEvent, RunnerMode, RunnerState, RunnerStatus,
+    Language, LaunchSpec, LogLine, LogStream, RunnerError, RunnerEvent, RunnerMode, RunnerState,
+    RunnerStatus,
 };

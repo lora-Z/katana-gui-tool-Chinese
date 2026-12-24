@@ -2,12 +2,13 @@
 
 use std::sync::Mutex;
 
-use kanata_studio_runner::{RunnerState, RunnerStatus};
+use kanata_studio_runner::{Language, RunnerState, RunnerStatus};
 use tauri::image::Image;
 use tauri::menu::{CheckMenuItem, IsMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, Wry};
 
+use crate::settings::ui_language;
 use crate::AppState;
 
 const ICON_RUNNING: &[u8] = include_bytes!("../icons/tray-running.png");
@@ -19,17 +20,26 @@ pub struct Tray {
     toggle: MenuItem<Wry>,
     reload: MenuItem<Wry>,
     layers: Submenu<Wry>,
+    open: MenuItem<Wry>,
+    quit: MenuItem<Wry>,
     /// Last rendered layer list and active layer, to avoid rebuilding menus.
     shown: Mutex<(Vec<String>, Option<String>, bool)>,
 }
 
-fn status_text(s: &RunnerState) -> String {
+fn status_text(s: &RunnerState, lang: Language) -> String {
     let base = match &s.status {
-        RunnerStatus::Stopped { .. } => "kanata stopped".to_owned(),
-        RunnerStatus::Starting => "kanata starting…".to_owned(),
-        RunnerStatus::Running { .. } => "kanata running".to_owned(),
-        RunnerStatus::Restarting { attempt, .. } => format!("kanata restarting (try {attempt})"),
-        RunnerStatus::Failed { .. } => "kanata failed, open for details".to_owned(),
+        RunnerStatus::Stopped { .. } => lang.pick("kanata stopped", "kanata 已停止").to_owned(),
+        RunnerStatus::Starting => lang.pick("kanata starting…", "kanata 启动中…").to_owned(),
+        RunnerStatus::Running { .. } => lang.pick("kanata running", "kanata 运行中").to_owned(),
+        RunnerStatus::Restarting { attempt, .. } => lang
+            .pick(
+                &format!("kanata restarting (try {attempt})"),
+                &format!("kanata 正在重启(第 {attempt} 次)"),
+            )
+            .to_owned(),
+        RunnerStatus::Failed { .. } => {
+            lang.pick("kanata failed, open for details", "kanata 启动失败,点击查看详情").to_owned()
+        }
     };
     match &s.active_layer {
         Some(layer) => format!("{base} · {layer}"),
@@ -38,12 +48,13 @@ fn status_text(s: &RunnerState) -> String {
 }
 
 pub fn build(app: &AppHandle) -> tauri::Result<()> {
-    let status = MenuItem::with_id(app, "status", "kanata stopped", false, None::<&str>)?;
-    let toggle = MenuItem::with_id(app, "toggle", "Start kanata", true, None::<&str>)?;
-    let reload = MenuItem::with_id(app, "reload", "Reload config", false, None::<&str>)?;
-    let layers = Submenu::with_id(app, "layers", "Layer", false)?;
-    let open = MenuItem::with_id(app, "open", "Open Kanata Studio", true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+    let lang = ui_language(app);
+    let status = MenuItem::with_id(app, "status", status_text(&RunnerState::default(), lang), false, None::<&str>)?;
+    let toggle = MenuItem::with_id(app, "toggle", lang.pick("Start kanata", "启动 kanata"), true, None::<&str>)?;
+    let reload = MenuItem::with_id(app, "reload", lang.pick("Reload config", "重载配置"), false, None::<&str>)?;
+    let layers = Submenu::with_id(app, "layers", lang.pick("Layer", "图层"), false)?;
+    let open = MenuItem::with_id(app, "open", lang.pick("Open Kanata Studio", "打开 Kanata Studio"), true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", lang.pick("Quit", "退出"), true, None::<&str>)?;
 
     let menu = Menu::with_items(
         app,
@@ -83,6 +94,8 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
         toggle,
         reload,
         layers,
+        open,
+        quit,
         shown: Mutex::new((Vec::new(), None, false)),
     });
     Ok(())
@@ -118,12 +131,17 @@ fn on_menu(app: &AppHandle, event: MenuEvent) {
 /// Reflect the runner state in the tray. Cheap when nothing changed.
 pub fn update(app: &AppHandle, s: &RunnerState) {
     let Some(tray) = app.try_state::<Tray>() else { return };
+    let lang = ui_language(app);
     let active = s.status.is_active();
-    let _ = tray.status.set_text(status_text(s));
-    let _ = tray.toggle.set_text(if active { "Stop kanata" } else { "Start kanata" });
+    let _ = tray.status.set_text(status_text(s, lang));
+    let _ = tray.toggle.set_text(if active {
+        lang.pick("Stop kanata", "停止 kanata")
+    } else {
+        lang.pick("Start kanata", "启动 kanata")
+    });
     let _ = tray.reload.set_enabled(s.tcp_connected);
     let _ = tray.layers.set_enabled(s.tcp_connected && !s.layer_names.is_empty());
-    let _ = tray.icon.set_tooltip(Some(format!("Kanata Studio · {}", status_text(s))));
+    let _ = tray.icon.set_tooltip(Some(format!("Kanata Studio · {}", status_text(s, lang))));
 
     let mut shown = tray.shown.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let running_icon = matches!(s.status, RunnerStatus::Running { .. }) && s.tcp_connected;
@@ -153,4 +171,15 @@ pub fn update(app: &AppHandle, s: &RunnerState) {
         shown.0.clone_from(&s.layer_names);
         shown.1.clone_from(&s.active_layer);
     }
+}
+
+/// Re-translate the static labels after the language setting changes.
+pub fn language_changed(app: &AppHandle) {
+    let Some(tray) = app.try_state::<Tray>() else { return };
+    let lang = ui_language(app);
+    let _ = tray.reload.set_text(lang.pick("Reload config", "重载配置"));
+    let _ = tray.layers.set_text(lang.pick("Layer", "图层"));
+    let _ = tray.open.set_text(lang.pick("Open Kanata Studio", "打开 Kanata Studio"));
+    let _ = tray.quit.set_text(lang.pick("Quit", "退出"));
+    update(app, &app.state::<AppState>().supervisor.state());
 }

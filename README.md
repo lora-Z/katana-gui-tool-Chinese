@@ -15,6 +15,7 @@ Milestones 1 (editor) and 2 (runner and tray) are done.
 | Click-to-assign: keys, modifiers, tap-hold, layers, no-op, raw | done |
 | Live key presses and *Press to select* (in-window) | done |
 | Light / Dark / System theme, synced with the native title bar | done |
+| Chinese UI (zh / en / system), including tray and runner messages | done |
 | Save project + atomic write of `studio.generated.kbd` (refused if invalid) | done |
 | Runs kanata hidden in the background (no console window), with logs in the app | done |
 | Restart with backoff on crashes; no restart after kanata's emergency exit | done |

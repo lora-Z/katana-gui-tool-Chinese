@@ -18,7 +18,8 @@ use tokio::task::JoinHandle;
 use crate::process::{clean_line, hidden_command};
 use crate::tcp::{self, Incoming};
 use crate::types::{
-    LaunchSpec, LogLine, LogStream, RunnerError, RunnerEvent, RunnerMode, RunnerState, RunnerStatus,
+    Language, LaunchSpec, LogLine, LogStream, RunnerError, RunnerEvent, RunnerMode, RunnerState,
+    RunnerStatus,
 };
 
 const LOG_CAPACITY: usize = 1000;
@@ -33,6 +34,8 @@ pub struct Options {
     pub backoff: Vec<Duration>,
     /// Failures older than this no longer count towards giving up.
     pub failure_window: Duration,
+    /// Language for user-facing status texts. Logs stay in English.
+    pub language: Language,
 }
 
 impl Default for Options {
@@ -44,6 +47,7 @@ impl Default for Options {
                 Duration::from_secs(4),
             ],
             failure_window: Duration::from_secs(60),
+            language: Language::En,
         }
     }
 }
@@ -55,6 +59,7 @@ pub(crate) enum Msg {
     Stop(Reply),
     Reload(Reply),
     ChangeLayer(String, Reply),
+    SetLanguage(Language, Reply),
     Shutdown { stop: bool, done: oneshot::Sender<()> },
 
     Exited { generation: u64, code: Option<i32> },
@@ -162,6 +167,15 @@ impl Supervisor {
     /// Not connected.
     pub async fn change_layer(&self, layer: String) -> Result<(), RunnerError> {
         self.call(|r| Msg::ChangeLayer(layer, r)).await
+    }
+
+    /// Switch the language of user-facing status texts (applies to future
+    /// events; the current status text is not re-rendered).
+    ///
+    /// # Errors
+    /// Only if the actor is gone.
+    pub async fn set_language(&self, language: Language) -> Result<(), RunnerError> {
+        self.call(|r| Msg::SetLanguage(language, r)).await
     }
 
     /// Stop the actor. With `stop_kanata` the process is stopped first;
@@ -318,6 +332,10 @@ impl Actor {
             Msg::ChangeLayer(layer, reply) => {
                 let r = self.send_tcp(ClientMessage::ChangeLayer { new: layer });
                 let _ = reply.send(r);
+            }
+            Msg::SetLanguage(language, reply) => {
+                self.options.language = language;
+                let _ = reply.send(Ok(()));
             }
             Msg::Shutdown { .. } => unreachable!("handled in run()"),
 
@@ -500,13 +518,22 @@ impl Actor {
     }
 
     fn on_systemd_state(&self, state: &str) {
+        let lang = self.options.language;
         let status = match state {
             "active" => RunnerStatus::Running { pid: None },
             "activating" | "reloading" => RunnerStatus::Starting,
             "failed" => RunnerStatus::Failed {
-                message: format!("the systemd service failed. Last output:\n{}", self.last_output(5)),
+                message: format!(
+                    "{}\n{}",
+                    lang.pick("the systemd service failed.", "systemd 服务运行失败。"),
+                    self.last_output(5)
+                ),
             },
-            _ => RunnerStatus::Stopped { reason: Some(format!("service is {state}")) },
+            _ => RunnerStatus::Stopped {
+                reason: Some(
+                    lang.pick(&format!("service is {state}"), &format!("服务状态为 {state}")).to_owned(),
+                ),
+            },
         };
         let changed = lock(&self.shared).state.status != status;
         if changed {
@@ -527,9 +554,14 @@ impl Actor {
         if code == Some(0) {
             // Kanata's emergency exit (LCtrl+Space+Esc) exits with 0. The user
             // wanted out, so do not bring it back.
-            let reason = "kanata exited on its own (emergency exit or closed)".to_owned();
-            self.studio(&reason);
-            self.set_status(RunnerStatus::Stopped { reason: Some(reason) });
+            // The log line stays in English; the status reason is translated.
+            let reason_en = "kanata exited on its own (emergency exit or closed)";
+            let reason = self.options.language.pick(
+                reason_en,
+                "kanata 自行退出(紧急退出,或窗口已被关闭)",
+            );
+            self.studio(reason_en);
+            self.set_status(RunnerStatus::Stopped { reason: Some(reason.to_owned()) });
             return;
         }
 
@@ -556,7 +588,13 @@ impl Actor {
             }
             None => {
                 let message = format!(
-                    "kanata keeps exiting (code {code_text}), gave up after {attempt} tries.\n{}",
+                    "{}\n{}",
+                    self.options.language.pick(
+                        &format!(
+                            "kanata keeps exiting (code {code_text}), gave up after {attempt} tries."
+                        ),
+                        &format!("kanata 反复退出(退出码 {code_text}),重试 {attempt} 次后放弃。"),
+                    ),
                     self.last_output(5)
                 );
                 self.studio("giving up on restarts");

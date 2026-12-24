@@ -1,21 +1,22 @@
 <script lang="ts">
+  import { t } from '../i18n.svelte';
   import { runner } from '../runner.svelte';
   import { studio } from '../state.svelte';
   import { ui } from '../ui.svelte';
 </script>
 
-<footer aria-label="Status" class="flex h-9 shrink-0 items-center gap-3 border-t border-border bg-panel px-3 text-xs">
+<footer aria-label={t('status.statusAria')} class="flex h-9 shrink-0 items-center gap-3 border-t border-border bg-panel px-3 text-xs">
   {#if !studio.native}
-    <span class="rounded bg-panel-2 px-1.5 py-0.5 text-muted" title="Validation and saving need the desktop app">Browser preview</span>
+    <span class="rounded bg-panel-2 px-1.5 py-0.5 text-muted" title={t('status.previewTitle')}>{t('status.preview')}</span>
   {:else if studio.problem}
     <span class="flex min-w-0 items-center gap-1.5 text-err">
       <span class="size-2 shrink-0 rounded-full bg-err"></span>
       <span class="truncate">
-        {studio.problem.message}{#if studio.problem.line}&nbsp;(line {studio.problem.line}){/if}
+        {studio.problem.message}{#if studio.problem.line}&nbsp;{t('status.line', { n: studio.problem.line })}{/if}
       </span>
     </span>
   {:else}
-    <span class="flex items-center gap-1.5 text-ok"><span class="size-2 rounded-full bg-ok"></span>Valid for kanata</span>
+    <span class="flex items-center gap-1.5 text-ok"><span class="size-2 rounded-full bg-ok"></span>{t('status.valid')}</span>
   {/if}
 
   {#if studio.error}
@@ -31,17 +32,17 @@
         onclick={() => {
           ui.setMode('advanced');
           runner.showLogs = true;
-        }}>kanata failed, show details</button
+        }}>{t('status.failedDetails')}</button
       >
     {/if}
     {#if ui.advanced}
     <label class="flex cursor-pointer items-center gap-1.5 text-muted">
       <input type="checkbox" class="accent-[var(--accent)]" bind:checked={runner.showLogs} />
-      Logs
+      {t('status.logs')}
     </label>
     <label class="flex cursor-pointer items-center gap-1.5 text-muted">
       <input type="checkbox" class="accent-[var(--accent)]" bind:checked={studio.showKbd} />
-      Show .kbd
+      {t('status.showKbd')}
     </label>
     {/if}
   </span>

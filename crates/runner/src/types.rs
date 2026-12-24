@@ -18,6 +18,38 @@ pub enum RunnerMode {
     External,
 }
 
+/// UI language for the texts this crate and the tray produce.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
+#[serde(rename_all = "kebab-case")]
+pub enum Language {
+    /// Follow the OS language, resolved when used.
+    #[default]
+    System,
+    En,
+    Zh,
+}
+
+impl Language {
+    /// Resolve `System` against the OS locale; concrete values pass through.
+    #[must_use]
+    pub fn resolved(self) -> Self {
+        if self != Self::System {
+            return self;
+        }
+        match sys_locale::get_locale().as_deref() {
+            Some(l) if l.to_ascii_lowercase().starts_with("zh") => Self::Zh,
+            _ => Self::En,
+        }
+    }
+
+    /// English for `System` and unknown values, so `match` stays total.
+    #[must_use]
+    pub fn pick<'a>(self, en: &'a str, zh: &'a str) -> &'a str {
+        if self == Self::Zh { zh } else { en }
+    }
+}
+
 /// Everything needed to start kanata once.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LaunchSpec {

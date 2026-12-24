@@ -120,6 +120,11 @@ export type KanataInfo_Serialize = {
 	error: string | null,
 };
 
+/**  UI language for the texts this crate and the tray produce. */
+export type Language = 
+/**  Follow the OS language, resolved when used. */
+"system" | "en" | "zh";
+
 export type Layer = Layer_Serialize | Layer_Deserialize;
 
 export type Layer_Deserialize = {
@@ -309,6 +314,8 @@ export type Settings_Deserialize = {
 	closeToTray?: boolean,
 	/**  Switch the editor to the layer kanata reports as active. */
 	followActiveLayer?: boolean,
+	/**  UI language for the tray and runner texts. */
+	language?: Language,
 };
 
 /**
@@ -331,6 +338,8 @@ export type Settings_Serialize = {
 	closeToTray: boolean,
 	/**  Switch the editor to the layer kanata reports as active. */
 	followActiveLayer: boolean,
+	/**  UI language for the tray and runner texts. */
+	language: Language,
 };
 
 /**  Everything the editor needs after any change, in one round trip. */

@@ -5,6 +5,7 @@
   import KbdPreview from './lib/components/KbdPreview.svelte';
   import KeyPickerDialog from './lib/components/KeyPickerDialog.svelte';
   import Keyboard from './lib/components/Keyboard.svelte';
+  import LangToggle from './lib/components/LangToggle.svelte';
   import LayerSidebar from './lib/components/LayerSidebar.svelte';
   import LogDrawer from './lib/components/LogDrawer.svelte';
   import Mouse from './lib/components/Mouse.svelte';
@@ -14,6 +15,7 @@
   import ThemeToggle from './lib/components/ThemeToggle.svelte';
   import Tour from './lib/components/Tour.svelte';
   import { codeToName, keyLabel, mouseButtonToName, wheelToName } from './lib/keys';
+  import { i18n, layoutName, t } from './lib/i18n.svelte';
   import { LAYOUTS } from './lib/layout';
   import { runner } from './lib/runner.svelte';
   import { studio } from './lib/state.svelte';
@@ -22,6 +24,7 @@
   import { ui } from './lib/ui.svelte';
 
   theme.apply();
+  i18n.apply();
   onMount(async () => {
     await studio.load();
     await runner.init();
@@ -32,9 +35,9 @@
   let isBase = $derived(studio.project?.layers[0]?.name === studio.activeLayer);
 
   function resetProject() {
-    if (confirm('Reset every layer and key to the starter configuration? This cannot be undone.')) {
+    if (confirm(t('app.resetConfirm'))) {
       void studio.reset();
-      ui.announce('Configuration reset');
+      ui.announce(t('app.resetAnnounce'));
     }
   }
 
@@ -47,7 +50,7 @@
 
   const select = (key: string) => {
     studio.selectedKey = studio.selectedKey === key ? null : key;
-    if (studio.selectedKey) ui.announce(`${keyLabel(key)} selected. Choose what it does in Key settings.`);
+    if (studio.selectedKey) ui.announce(t('app.selectedAnnounce', { key: keyLabel(key) }));
   };
 
   /** True while typing in a form field, where key presses must not be stolen. */
@@ -117,7 +120,7 @@
   onclick={(e) => {
     e.preventDefault();
     document.querySelector<SVGGElement>('#keyboard [data-key][tabindex="0"]')?.focus();
-  }}>Skip to keyboard</a
+  }}>{t('app.skipToKeyboard')}</a
 >
 
 <div class="flex h-full flex-col">
@@ -135,47 +138,48 @@
       aria-pressed={studio.capturing}
       onclick={() => {
         studio.capturing = !studio.capturing;
-        if (studio.capturing) ui.announce('Press the key or mouse button you want to change. Escape cancels.');
+        if (studio.capturing) ui.announce(t('app.captureAnnounce'));
       }}
-      title="Press any key or mouse button to select it (Esc cancels)"
+      title={t('app.captureHint')}
     >
-      {studio.capturing ? 'Press a key or button…' : '◎ Find a key by pressing it'}
+      {studio.capturing ? t('app.capturing') : t('app.capture')}
     </button>
 
     <div class="ml-auto flex items-center gap-3">
       <div data-tour="runner"><RunnerControl /></div>
       <span class="h-6 w-px bg-border" aria-hidden="true"></span>
-      <div class="flex rounded-lg border border-border bg-panel-2 p-0.5" role="radiogroup" aria-label="Interface mode" data-tour="mode">
-        {#each [['simple', 'Simple'], ['advanced', 'Advanced']] as const as [value, label] (value)}
+      <div class="flex rounded-lg border border-border bg-panel-2 p-0.5" role="radiogroup" aria-label={t('app.mode')} data-tour="mode">
+        {#each [['simple', 'app.simple'], ['advanced', 'app.advanced']] as const as [value, key] (value)}
           <button
             role="radio"
             aria-checked={ui.mode === value}
             class="rounded-md px-2.5 py-1 text-xs font-medium {ui.mode === value ? 'bg-panel text-fg shadow-sm' : 'text-muted hover:text-fg'}"
-            onclick={() => ui.setMode(value)}>{label}</button
+            onclick={() => ui.setMode(value)}>{t(key)}</button
           >
         {/each}
       </div>
       <ThemeToggle />
+      <LangToggle />
       {#if ui.advanced}
         <button class="rounded-lg border border-border-strong px-3 py-1.5 text-xs hover:border-err hover:text-err" onclick={resetProject}>
-          Reset all
+          {t('app.resetAll')}
         </button>
       {/if}
       <button
         data-tour="help"
         class="grid size-8 place-items-center rounded-full border border-border-strong text-sm font-semibold hover:border-accent"
-        aria-label="Show the guided tour"
-        title="Guided tour"
+        aria-label={t('app.helpAria')}
+        title={t('app.helpTitle')}
         onclick={() => ui.startTour()}>?</button
       >
       <button
         data-tour="save"
         class="rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-accent-fg disabled:opacity-50"
         disabled={!studio.native || !!studio.problem}
-        title={studio.native ? 'Save and apply to kanata (Ctrl+S)' : 'Saving needs the desktop app'}
+        title={studio.native ? t('app.saveTitle') : t('app.saveNeedsNative')}
         onclick={() => studio.save()}
       >
-        Save &amp; apply
+        {t('app.save')}
       </button>
     </div>
   </header>
@@ -183,8 +187,8 @@
   <div class="flex min-h-0 flex-1">
     <LayerSidebar />
 
-    <main class="flex min-w-0 flex-1 flex-col gap-4 overflow-auto p-5" aria-label="Keyboard and mouse">
-      <nav class="flex gap-1" aria-label="Layers to edit">
+    <main class="flex min-w-0 flex-1 flex-col gap-4 overflow-auto p-5" aria-label={t('app.mainAria')}>
+      <nav class="flex gap-1" aria-label={t('app.layersNavAria')}>
         {#each studio.project?.layers ?? [] as l (l.name)}
           <button
             class="rounded-t-lg border-b-2 px-3 py-1.5 text-sm font-medium {studio.activeLayer === l.name
@@ -200,17 +204,16 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <p class="text-sm text-muted">
           {#if isBase}
-            <b class="text-fg">{studio.activeLayer}</b> is what your keys do normally. Click a key to change it.
+            <b class="text-fg">{studio.activeLayer}</b>{t('app.layerHintBase')}
           {:else}
-            <b class="text-fg">{studio.activeLayer}</b> is only active while you hold or switch to it. Dashed keys keep their
-            normal behaviour.
+            <b class="text-fg">{studio.activeLayer}</b>{t('app.layerHintUpper')}
           {/if}
         </p>
-        <ul class="flex flex-wrap gap-3 text-xs text-muted" aria-label="Key legend">
-          <li class="flex items-center gap-1.5"><span class="legend-swatch changed"></span>Changed</li>
-          {#if !isBase}<li class="flex items-center gap-1.5"><span class="legend-swatch inherited"></span>Normal (inherited)</li>{/if}
-          <li class="flex items-center gap-1.5"><span class="legend-swatch selected"></span>Selected</li>
-          <li class="flex items-center gap-1.5"><span class="legend-swatch pressed"></span>Being pressed</li>
+        <ul class="flex flex-wrap gap-3 text-xs text-muted" aria-label={t('app.legendAria')}>
+          <li class="flex items-center gap-1.5"><span class="legend-swatch changed"></span>{t('app.legend.changed')}</li>
+          {#if !isBase}<li class="flex items-center gap-1.5"><span class="legend-swatch inherited"></span>{t('app.legend.inherited')}</li>{/if}
+          <li class="flex items-center gap-1.5"><span class="legend-swatch selected"></span>{t('app.legend.selected')}</li>
+          <li class="flex items-center gap-1.5"><span class="legend-swatch pressed"></span>{t('app.legend.pressed')}</li>
         </ul>
       </div>
 
@@ -221,7 +224,7 @@
           data-tour={layout.kind === 'keyboard' ? 'keyboard' : 'mouse'}
           id={layout.kind === 'keyboard' ? 'keyboard' : undefined}
         >
-          <h2 id="layout-{layout.id}" class="mb-3 text-xs font-semibold tracking-wider text-muted uppercase">{layout.name}</h2>
+          <h2 id="layout-{layout.id}" class="mb-3 text-xs font-semibold tracking-wider text-muted uppercase">{layoutName(layout.id, layout.name)}</h2>
           {#if layout.kind === 'keyboard'}
             <Keyboard
               {layout}

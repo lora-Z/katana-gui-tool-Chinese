@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { layoutName, t } from '../i18n.svelte';
   import { keyLabel } from '../keys';
   import type { KeyboardLayout } from '../layout';
   import type { KeySummary } from '../summary';
@@ -84,7 +85,7 @@
   class="h-auto w-full"
   role="toolbar"
   tabindex="-1"
-  aria-label="{layout.name}. Use arrow keys to move between keys, Enter to select."
+  aria-label={t('keyboard.aria', { name: layoutName(layout.id, layout.name) })}
 >
   {#each layout.keys as k (k.name)}
     {@const s = summarize(k.name)}

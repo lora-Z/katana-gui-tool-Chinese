@@ -7,6 +7,7 @@
 import { isTauri } from '@tauri-apps/api/core';
 
 import { commands, events } from './bindings';
+import { errMessage } from './i18n.svelte';
 import type {
   Intent,
   KanataInfo,
@@ -44,9 +45,9 @@ export function toError(e: unknown): Error {
   if (typeof e === 'string') return new Error(e);
   if (typeof e === 'object' && e !== null) {
     const { kind, detail } = e as { kind?: string; detail?: unknown };
-    if (typeof detail === 'string') return new Error(detail);
+    if (typeof detail === 'string') return new Error(errMessage(kind, detail));
     if (detail && typeof detail === 'object') return toError(detail);
-    if (kind) return new Error(kind.replaceAll('-', ' '));
+    if (kind) return new Error(errMessage(kind, null));
   }
   return new Error(String(e));
 }
@@ -119,6 +120,7 @@ const DEFAULT_SETTINGS: Settings = {
   launchAtLogin: false,
   closeToTray: true,
   followActiveLayer: true,
+  language: 'system',
 };
 
 function previewBackend(): Backend {

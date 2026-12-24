@@ -5,8 +5,8 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use kanata_studio_runner::{
-    LaunchSpec, LogStream, Options, RunnerError, RunnerEvent, RunnerMode, RunnerState, RunnerStatus,
-    Supervisor,
+    Language, LaunchSpec, LogStream, Options, RunnerError, RunnerEvent, RunnerMode, RunnerState,
+    RunnerStatus, Supervisor,
 };
 
 const CFG: &str = "(defcfg)\n(defsrc a)\n(deflayer base a)\n(deflayer nav left)\n";
@@ -33,6 +33,7 @@ impl Fixture {
         let options = Options {
             backoff: vec![Duration::from_millis(50); 3],
             failure_window: Duration::from_secs(60),
+            ..Options::default()
         };
         Self {
             sup: Supervisor::spawn(&tokio::runtime::Handle::current(), options),
@@ -159,6 +160,16 @@ async fn clean_exit_is_not_restarted() {
     assert!(r.contains("emergency exit"), "{r}");
     tokio::time::sleep(Duration::from_millis(200)).await;
     assert!(matches!(f.sup.state().status, RunnerStatus::Stopped { .. }));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn status_texts_follow_the_language() {
+    let f = Fixture::new("lang", &format!("{CFG};; fake:exit=0\n"));
+    f.sup.set_language(Language::Zh).await.unwrap();
+    f.sup.start(f.spec(RunnerMode::ChildProcess)).await.unwrap();
+    let s = f.until("stopped", |s| matches!(s.status, RunnerStatus::Stopped { reason: Some(_) })).await;
+    let RunnerStatus::Stopped { reason: Some(r) } = s.status else { unreachable!() };
+    assert!(r.contains("自行退出"), "{r}");
 }
 
 #[tokio::test(flavor = "multi_thread")]

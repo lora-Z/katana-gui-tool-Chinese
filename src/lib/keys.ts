@@ -2,6 +2,7 @@
  * Key naming helpers. Canonical names are kanata's (`caps`, `bspc`, `mbck`).
  * Rust tests check every layout legend against kanata's parser.
  */
+import { i18n } from './i18n.svelte';
 import type { Mod } from './types';
 
 const LABELS: Record<string, string> = {
@@ -19,8 +20,24 @@ const LABELS: Record<string, string> = {
   kprt: 'Num Enter', 'kp.': 'Num .',
 };
 
+/**
+ * Semantic labels that have no physical key to match: mouse buttons, wheel and
+ * media functions. Physical key names (Esc, Tab, Shift…) stay in English in
+ * every locale, like the printing on real keyboards.
+ */
+const LABELS_ZH: Record<string, string> = {
+  mlft: '左键', mrgt: '右键', mmid: '中键', mbck: '后退', mfwd: '前进',
+  mwu: '滚轮↑', mwd: '滚轮↓', mwl: '滚轮←', mwr: '滚轮→',
+  mute: '静音', vold: '音量−', volu: '音量+', pp: '播放/暂停', prev: '上一曲',
+  next: '下一曲', brdown: '亮度−', brup: '亮度+', calc: '计算器', mail: '邮件',
+};
+
 /** Human label for a kanata key name. */
 export function keyLabel(name: string): string {
+  if (i18n.locale === 'zh') {
+    const zh = LABELS_ZH[name];
+    if (zh) return zh;
+  }
   const known = LABELS[name];
   if (known) return known;
   if (/^f\d{1,2}$/.test(name)) return name.toUpperCase();

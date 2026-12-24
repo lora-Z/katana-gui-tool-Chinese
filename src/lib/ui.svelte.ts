@@ -5,6 +5,8 @@
 
 export type Mode = 'simple' | 'advanced';
 
+import { t } from './i18n.svelte';
+
 const KEY = 'ks-ui';
 
 interface Stored {
@@ -47,7 +49,7 @@ class Ui {
   setMode(mode: Mode) {
     this.mode = mode;
     this.#save();
-    this.announce(mode === 'simple' ? 'Simple mode' : 'Advanced mode');
+    this.announce(mode === 'simple' ? t('announce.simpleMode') : t('announce.advancedMode'));
   }
 
   startTour() {

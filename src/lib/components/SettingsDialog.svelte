@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, type TKey } from '../i18n.svelte';
   import { runner } from '../runner.svelte';
   import { ui } from '../ui.svelte';
   import type { RunnerMode, Settings } from '../types';
@@ -7,21 +8,21 @@
   let draft = $state<Settings | null>(null);
   let args = $state('');
 
-  const MODES: { value: RunnerMode; label: string; help: string }[] = [
+  const MODES: { value: RunnerMode; labelKey: TKey; helpKey: TKey }[] = [
     {
       value: 'child-process',
-      label: 'Run kanata from this app',
-      help: 'Hidden background process. Stops when you quit Kanata Studio.',
+      labelKey: 'settings.mode.child.label',
+      helpKey: 'settings.mode.child.help',
     },
     {
       value: 'systemd-user',
-      label: 'systemd user service (Linux)',
-      help: 'Keeps running after you quit and starts at login on its own.',
+      labelKey: 'settings.mode.systemd.label',
+      helpKey: 'settings.mode.systemd.help',
     },
     {
       value: 'external',
-      label: 'Attach to a kanata I start myself',
-      help: 'Only connects to its TCP port. Start kanata with --port matching below.',
+      labelKey: 'settings.mode.external.label',
+      helpKey: 'settings.mode.external.help',
     },
   ];
 
@@ -46,10 +47,10 @@
 
   const field = 'w-full rounded-md border border-border bg-panel-2 px-2 py-1.5 text-sm';
   const toggles = [
-    ['startOnLaunch', 'Start kanata when Kanata Studio opens'],
-    ['launchAtLogin', 'Open Kanata Studio at login (in the tray)'],
-    ['closeToTray', 'Closing the window keeps it in the tray'],
-    ['followActiveLayer', 'Show the layer kanata is on while editing'],
+    ['startOnLaunch', 'settings.toggle.startOnLaunch'],
+    ['launchAtLogin', 'settings.toggle.launchAtLogin'],
+    ['closeToTray', 'settings.toggle.closeToTray'],
+    ['followActiveLayer', 'settings.toggle.followActiveLayer'],
   ] as const;
 </script>
 
@@ -67,40 +68,40 @@
         void save();
       }}
     >
-      <h2 id="settings-title" class="text-base font-semibold">Settings</h2>
+      <h2 id="settings-title" class="text-base font-semibold">{t('settings.title')}</h2>
 
       <fieldset class="space-y-2">
-        <legend class="mb-1 text-xs font-semibold tracking-wider text-muted uppercase">kanata binary</legend>
+        <legend class="mb-1 text-xs font-semibold tracking-wider text-muted uppercase">{t('settings.binary')}</legend>
         <div class="flex gap-2">
           <input
             class={field}
-            placeholder="Search PATH (leave empty)"
+            placeholder={t('settings.pathPlaceholder')}
             value={draft.kanataPath ?? ''}
             oninput={(e) => draft && (draft.kanataPath = e.currentTarget.value.trim() || null)}
           />
           <button type="button" class="rounded-md border border-border px-3 text-xs hover:border-accent" onclick={() => runner.detect(draft?.kanataPath ?? null)}
-            >Check</button
+            >{t('settings.check')}</button
           >
         </div>
         <p class="text-xs {runner.kanata?.path && runner.kanata.version ? 'text-ok' : 'text-err'}">
           {#if runner.kanata?.path && runner.kanata.version}
-            ✓ kanata {runner.kanata.version} at {runner.kanata.path}
+            {t('settings.found', { version: runner.kanata.version, path: runner.kanata.path })}
           {:else if runner.kanata}
-            {runner.kanata.error ?? 'not found'}. Download kanata from github.com/jtroo/kanata/releases.
+            {t('settings.notFound', { error: runner.kanata.error ?? t('settings.notFoundWord') })}
           {/if}
         </p>
       </fieldset>
 
       <fieldset class="space-y-2">
-        <legend class="mb-1 text-xs font-semibold tracking-wider text-muted uppercase">How kanata runs</legend>
+        <legend class="mb-1 text-xs font-semibold tracking-wider text-muted uppercase">{t('settings.howRuns')}</legend>
         {#each MODES as m (m.value)}
           <label
             class="flex cursor-pointer gap-3 rounded-lg border p-2.5 {draft.mode === m.value ? 'border-accent bg-accent/10' : 'border-border'}"
           >
             <input type="radio" name="mode" class="mt-1 accent-[var(--accent)]" value={m.value} bind:group={draft.mode} />
             <span>
-              <span class="block text-sm font-medium">{m.label}</span>
-              <span class="block text-xs text-muted">{m.help}</span>
+              <span class="block text-sm font-medium">{t(m.labelKey)}</span>
+              <span class="block text-xs text-muted">{t(m.helpKey)}</span>
             </span>
           </label>
         {/each}
@@ -108,29 +109,29 @@
 
       <div class="grid grid-cols-[7rem_1fr] gap-3">
         <label class="text-xs text-muted">
-          TCP port
+          {t('settings.port')}
           <input type="number" min="1024" max="65535" class="{field} mt-1 font-mono" bind:value={draft.port} />
         </label>
         <label class="text-xs text-muted" class:hidden={!ui.advanced}>
-          Extra kanata arguments
+          {t('settings.extraArgs')}
           <input class="{field} mt-1 font-mono" placeholder="--debug" bind:value={args} />
         </label>
       </div>
 
       <fieldset class="space-y-2">
-        {#each toggles as [key, label] (key)}
+        {#each toggles as [key, labelKey] (key)}
           <label class="flex cursor-pointer items-center gap-2 text-sm">
             <input type="checkbox" class="accent-[var(--accent)]" bind:checked={draft[key]} />
-            {label}
+            {t(labelKey)}
           </label>
         {/each}
       </fieldset>
 
       <footer class="flex justify-end gap-2">
         <button type="button" class="rounded-lg border border-border px-3 py-1.5 text-sm" onclick={() => (runner.showSettings = false)}
-          >Cancel</button
+          >{t('settings.cancel')}</button
         >
-        <button class="rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-accent-fg" disabled={runner.busy}>Save</button>
+        <button class="rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-accent-fg" disabled={runner.busy}>{t('settings.save')}</button>
       </footer>
     </form>
   {/if}

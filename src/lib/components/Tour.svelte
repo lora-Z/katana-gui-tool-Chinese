@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
 
+  import { t } from '../i18n.svelte';
   import { TOUR } from '../tour';
   import { ui } from '../ui.svelte';
 
@@ -132,9 +133,9 @@
     tabindex="-1"
     {onkeydown}
   >
-    <p class="text-xs text-muted">Step {index + 1} of {TOUR.length}</p>
-    <h2 id="tour-title" class="mt-1 text-lg font-semibold">{step.title}</h2>
-    <p id="tour-body" class="mt-2 text-sm leading-relaxed">{step.body}</p>
+    <p class="text-xs text-muted">{t('tour.step', { i: index + 1, n: TOUR.length })}</p>
+    <h2 id="tour-title" class="mt-1 text-lg font-semibold">{t(step.titleKey)}</h2>
+    <p id="tour-body" class="mt-2 text-sm leading-relaxed">{t(step.bodyKey)}</p>
 
     <div class="mt-3 flex gap-1" aria-hidden="true">
       {#each TOUR as _, i (i)}
@@ -143,15 +144,15 @@
     </div>
 
     <div class="mt-4 flex items-center gap-2">
-      <button class="text-sm text-muted underline hover:text-fg" onclick={close}>{last ? 'Close' : 'Skip tour'}</button>
+      <button class="text-sm text-muted underline hover:text-fg" onclick={close}>{last ? t('tour.close') : t('tour.skip')}</button>
       <span class="ml-auto"></span>
       {#if index > 0}
         <button class="min-h-9 rounded-lg border border-border-strong px-3 text-sm hover:border-accent" onclick={() => go(index - 1)}
-          >Back</button
+          >{t('tour.back')}</button
         >
       {/if}
       <button data-primary class="min-h-9 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-fg" onclick={next}>
-        {last ? 'Finish' : index === 0 ? 'Start' : 'Next'}
+        {last ? t('tour.finish') : index === 0 ? t('tour.start') : t('tour.next')}
       </button>
     </div>
   </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n.svelte';
   import { runner } from '../runner.svelte';
 
   let box = $state<HTMLDivElement>();
@@ -27,10 +28,10 @@
 
 <section class="flex h-56 shrink-0 flex-col border-t border-border bg-panel">
   <header class="flex items-center gap-3 border-b border-border px-3 py-1.5 text-xs">
-    <span class="font-semibold">kanata output</span>
-    <span class="text-muted">{runner.logs.length} lines</span>
-    <button class="ml-auto text-muted hover:text-fg" onclick={() => (runner.logs = [])}>Clear</button>
-    <button class="text-muted hover:text-fg" aria-label="Close logs" onclick={() => (runner.showLogs = false)}>✕</button>
+    <span class="font-semibold">{t('logs.title')}</span>
+    <span class="text-muted">{t('logs.count', { n: runner.logs.length })}</span>
+    <button class="ml-auto text-muted hover:text-fg" onclick={() => (runner.logs = [])}>{t('logs.clear')}</button>
+    <button class="text-muted hover:text-fg" aria-label={t('logs.closeAria')} onclick={() => (runner.showLogs = false)}>✕</button>
   </header>
   {#if failure}
     <pre class="border-b border-border bg-err/10 px-3 py-2 font-mono text-xs whitespace-pre-wrap text-err select-text">{failure}</pre>
@@ -46,7 +47,7 @@
         <span class="whitespace-pre-wrap">{line.text}</span>
       </div>
     {:else}
-      <p class="py-4 text-center font-sans text-muted">No output yet. Start kanata to see its log here.</p>
+      <p class="py-4 text-center font-sans text-muted">{t('logs.empty')}</p>
     {/each}
   </div>
 </section>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n.svelte';
   import { runner } from '../runner.svelte';
   import { ui } from '../ui.svelte';
 
@@ -7,15 +8,15 @@
   let label = $derived.by(() => {
     switch (status.state) {
       case 'stopped':
-        return 'Stopped';
+        return t('runner.stopped');
       case 'starting':
-        return runner.state.mode === 'external' ? 'Waiting for kanata' : 'Starting';
+        return runner.state.mode === 'external' ? t('runner.waiting') : t('runner.starting');
       case 'running':
-        return runner.state.tcpConnected ? 'Running' : 'Connecting';
+        return runner.state.tcpConnected ? t('runner.running') : t('runner.connecting');
       case 'restarting':
-        return `Restarting (${status.attempt})`;
+        return t('runner.restarting', { attempt: status.attempt });
       case 'failed':
-        return 'Failed';
+        return t('runner.failed');
     }
   });
 
@@ -35,8 +36,8 @@
       : status.state === 'stopped' && status.reason
         ? status.reason
         : runner.kanata?.path
-          ? `kanata ${runner.kanata.version ?? ''} at ${runner.kanata.path}`
-          : 'kanata not found',
+          ? t('runner.kanataAt', { version: runner.kanata.version ?? '', path: runner.kanata.path })
+          : t('runner.notFound'),
   );
 </script>
 
@@ -53,7 +54,10 @@
     <button
       class="flex items-center gap-2 rounded-lg border border-border-strong bg-panel-2 px-2.5 py-1.5 text-xs"
       {title}
-      aria-label="kanata {label}{runner.state.activeLayer ? `, layer ${runner.state.activeLayer}` : ''}. Show logs"
+      aria-label={t('runner.ariaLogs', {
+        status:
+          label + (runner.state.activeLayer ? t('runner.layerSuffix', { layer: runner.state.activeLayer }) : ''),
+      })}
       onclick={() => (runner.showLogs = !runner.showLogs)}
     >
       {@render pill()}
@@ -71,21 +75,21 @@
     disabled={runner.busy}
     onclick={runner.toggle}
   >
-    {runner.active ? '■ Stop kanata' : '▶ Start kanata'}
+    {runner.active ? t('runner.stop') : t('runner.start')}
   </button>
 
   <button
     class="rounded-lg border border-border px-2 py-1 text-xs hover:border-accent disabled:opacity-40"
     disabled={!runner.state.tcpConnected || runner.busy}
-    title="Make kanata re-read the saved config"
-    aria-label="Reload kanata"
+    title={t('runner.reloadTitle')}
+    aria-label={t('runner.reloadAria')}
     onclick={runner.reload}>⟳</button
   >
 
   <button
     class="rounded-lg border border-border px-2 py-1 text-xs hover:border-accent"
-    title="Settings"
-    aria-label="Settings"
+    title={t('settings.title')}
+    aria-label={t('settings.title')}
     onclick={() => (runner.showSettings = true)}>⚙</button
   >
 </div>

@@ -1,5 +1,8 @@
-use kanata_studio_runner::RunnerMode;
+use kanata_studio_runner::{Language, RunnerMode};
 use serde::{Deserialize, Serialize};
+use tauri::{AppHandle, Manager};
+
+use crate::AppState;
 
 /// User settings, stored as `settings.json` next to the project.
 /// Unknown or missing fields fall back to defaults, so old files keep loading.
@@ -21,6 +24,8 @@ pub struct Settings {
     pub close_to_tray: bool,
     /// Switch the editor to the layer kanata reports as active.
     pub follow_active_layer: bool,
+    /// UI language for the tray and runner texts.
+    pub language: Language,
 }
 
 impl Default for Settings {
@@ -34,6 +39,7 @@ impl Default for Settings {
             launch_at_login: false,
             close_to_tray: true,
             follow_active_layer: true,
+            language: Language::System,
         }
     }
 }
@@ -47,4 +53,14 @@ impl Settings {
             || self.port != other.port
             || self.extra_args != other.extra_args
     }
+}
+
+/// The concrete UI language, with `System` resolved against the OS locale.
+#[must_use]
+pub fn ui_language(app: &AppHandle) -> Language {
+    app.state::<AppState>()
+        .settings
+        .lock()
+        .map(|s| s.language.resolved())
+        .unwrap_or(Language::En)
 }

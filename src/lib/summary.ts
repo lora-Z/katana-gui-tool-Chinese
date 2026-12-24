@@ -1,4 +1,5 @@
 /** Turns actions into short keycap text. Pure, so it is unit-tested. */
+import { t } from './i18n.svelte';
 import { keyLabel, MOD_ORDER, MOD_SYMBOL } from './keys';
 import type { Action, Project } from './types';
 
@@ -29,7 +30,7 @@ export function actionText(a: Action, project?: Project): string {
     case 'one-shot':
       return `1× ${actionText(a.action, project)}`;
     case 'macro':
-      return `Macro (${a.steps.length})`;
+      return t('summary.macro', { n: a.steps.length });
     case 'alias': {
       const target = project?.aliases[a.name];
       return target ? actionText(target, project) : `@${a.name}`;

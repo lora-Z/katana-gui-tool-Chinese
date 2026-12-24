@@ -208,6 +208,10 @@ pub async fn set_settings(app: AppHandle, settings: Settings) -> Result<Settings
     if settings.launch_at_login != previous.launch_at_login {
         crate::autostart(&app, settings.launch_at_login);
     }
+    if settings.language != previous.language {
+        let _ = state.supervisor.set_language(settings.language.resolved()).await;
+        crate::tray::language_changed(&app);
+    }
     if settings.launch_differs(&previous) && state.supervisor.state().status.is_active() {
         start(&app).await?;
     }
@@ -224,16 +228,17 @@ pub struct KanataInfo {
 
 /// Locate kanata (explicit path or `PATH`) and read its version.
 #[tauri::command]
-pub async fn detect_kanata(path: Option<String>) -> KanataInfo {
+pub async fn detect_kanata(app: AppHandle, path: Option<String>) -> KanataInfo {
+    let lang = crate::settings::ui_language(&app);
     let explicit = path.filter(|p| !p.trim().is_empty()).map(PathBuf::from);
     let Some(found) = find_kanata(explicit.as_deref()) else {
         return KanataInfo {
             path: None,
             version: None,
             error: Some(if explicit.is_some() {
-                "file not found".into()
+                lang.pick("file not found", "文件不存在").into()
             } else {
-                "kanata is not on PATH".into()
+                lang.pick("kanata is not on PATH", "PATH 中找不到 kanata").into()
             }),
         };
     };

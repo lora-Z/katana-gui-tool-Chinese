@@ -1,4 +1,5 @@
 import { backend } from './api';
+import { i18n, t, type Locale } from './i18n.svelte';
 import { studio } from './state.svelte';
 import type { KanataInfo, LogLine, RunnerState, Settings } from './types';
 
@@ -39,6 +40,12 @@ class Runner {
     this.#setState(snap.state);
     this.logs = snap.logs;
     this.settings = await backend.settings();
+    // Adopt a language chosen before settings.json carried it (older build).
+    const cached = i18n.cachedLocale();
+    if (cached && this.settings.language === 'system') {
+      this.settings = await backend.setSettings({ ...this.settings, language: cached });
+    }
+    i18n.syncFromSettings(this.settings.language);
     void this.detect();
   }
 
@@ -72,7 +79,7 @@ class Runner {
   reload = () =>
     this.#run(async () => {
       await backend.reload();
-      studio.notice = 'kanata reloaded the config';
+      studio.notice = t('runner.reloaded');
     });
   changeLayer = (l: string) => this.#run(() => backend.changeLayer(l));
 
@@ -86,6 +93,13 @@ class Runner {
       await this.detect();
     });
   }
+
+  /** Switch the UI language; Rust picks it up for the tray and runner texts. */
+  setLanguage = (locale: Locale) =>
+    this.#run(async () => {
+      i18n.set(locale);
+      if (this.settings) this.settings = await backend.setSettings({ ...this.settings, language: locale });
+    });
 }
 
 export const runner = new Runner();

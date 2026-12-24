@@ -1,8 +1,18 @@
 <script lang="ts">
+  import { t, type TKey } from '../i18n.svelte';
   import { codeToName, keyLabel, mouseButtonToName } from '../keys';
   import { EXTRA_KEYS, LAYOUTS } from '../layout';
   import { picker } from '../picker.svelte';
   import Keyboard from './Keyboard.svelte';
+
+  // Group names come from extras.json (English); translated ones take over.
+  const GROUP_KEYS: Record<string, TKey> = {
+    Mouse: 'picker.group.Mouse',
+    Media: 'picker.group.Media',
+    Numpad: 'picker.group.Numpad',
+    'F13–F24': 'picker.group.f13f24',
+  };
+  const groupLabel = (group: string) => (group in GROUP_KEYS ? t(GROUP_KEYS[group]!) : group);
 
   let dialog = $state<HTMLDialogElement>();
   let query = $state('');
@@ -66,8 +76,8 @@
         <h2 id="picker-title" class="text-base font-semibold">{picker.title}</h2>
         <input
           class="ml-auto w-64 rounded-lg border border-border bg-panel-2 px-3 py-1.5 text-sm"
-          placeholder="Search keys (e.g. volume, num, f13)"
-          aria-label="Search keys"
+          placeholder={t('picker.search')}
+          aria-label={t('picker.searchAria')}
           bind:value={query}
           onkeydown={(e) => {
             if (e.key === 'Enter' && matches[0]) picker.pick(matches[0]);
@@ -79,9 +89,9 @@
             : 'border-border hover:border-accent'}"
           onclick={() => (listening = !listening)}
         >
-          {listening ? 'Press a key or mouse button…' : '◎ Press to pick'}
+          {listening ? t('picker.pressing') : t('picker.pressToPick')}
         </button>
-        <button class="px-2 text-muted hover:text-fg" aria-label="Close" onclick={() => picker.close()}>✕</button>
+        <button class="px-2 text-muted hover:text-fg" aria-label={t('picker.close')} onclick={() => picker.close()}>✕</button>
       </header>
 
       {#if matches.length}
@@ -101,7 +111,7 @@
       <div class="grid gap-3 md:grid-cols-2">
         {#each EXTRA_KEYS as g (g.group)}
           <section>
-            <h3 class="mb-1.5 text-[11px] font-semibold tracking-wider text-muted uppercase">{g.group}</h3>
+            <h3 class="mb-1.5 text-[11px] font-semibold tracking-wider text-muted uppercase">{groupLabel(g.group)}</h3>
             <div class="flex flex-wrap gap-1.5">
               {#each g.keys as k (k)}
                 <button class={chip} title={k} onclick={() => picker.pick(k)}>{keyLabel(k)}</button>

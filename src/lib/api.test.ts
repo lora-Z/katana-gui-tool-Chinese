@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import { i18n } from './i18n.svelte';
 import { toError } from './api';
+
+// Translated error kinds are locale-dependent; pin to English.
+i18n.locale = 'en';
 
 describe('toError', () => {
   it('reads nested CommandError details', () => {

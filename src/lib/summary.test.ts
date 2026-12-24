@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
+import { i18n } from './i18n.svelte';
 import { codeToName, keyLabel, mouseButtonToName, wheelToName } from './keys';
 import { LAYOUTS } from './layout';
 import { actionText, summarize } from './summary';
 import type { Project } from './types';
+
+// Labels are locale-dependent; pin to English so these assertions are stable
+// on machines whose system language is Chinese.
+i18n.locale = 'en';
 
 const project: Project = {
   layouts: ['ansi_tkl', 'mouse_5btn'],

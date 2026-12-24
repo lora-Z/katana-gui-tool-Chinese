@@ -1,4 +1,5 @@
 import { backend } from './api';
+import { t } from './i18n.svelte';
 import { keyLabel } from './keys';
 import { actionText } from './summary';
 import { ui } from './ui.svelte';
@@ -52,8 +53,12 @@ class Studio {
     if (!key) return;
     await this.apply({ kind: 'set-action', layer: this.activeLayer, key, action });
     if (!this.error) {
-      const what = action ? `now sends ${actionText(action, this.project ?? undefined)}` : 'is back to normal';
-      ui.announce(`${keyLabel(key)} ${what} on layer ${this.activeLayer}`);
+      const params = {
+        key: keyLabel(key),
+        action: action ? actionText(action, this.project ?? undefined) : '',
+        layer: this.activeLayer,
+      };
+      ui.announce(action ? t('announce.setAction', params) : t('announce.clearAction', params));
     } else {
       ui.announce(this.error);
     }
@@ -65,14 +70,14 @@ class Studio {
       this.error = null;
       switch (reload.kind) {
         case 'reloaded':
-          this.notice = 'Saved and applied, kanata reloaded the config';
+          this.notice = t('save.reloaded');
           break;
         case 'not-running':
-          this.notice = `Saved to ${path}`;
+          this.notice = t('save.savedTo', { path });
           break;
         case 'failed':
           this.notice = null;
-          this.error = `Saved, but kanata did not apply it: ${reload.message}`;
+          this.error = t('save.reloadFailed', { message: reload.message });
           break;
       }
     } catch (e) {
@@ -90,7 +95,7 @@ class Studio {
     if (this.capturing) {
       this.selectedKey = name;
       this.capturing = false;
-      ui.announce(`${keyLabel(name)} selected`);
+      ui.announce(t('announce.keySelected', { key: keyLabel(name) }));
     }
     this.pressed = new Set(this.pressed).add(name);
   }
