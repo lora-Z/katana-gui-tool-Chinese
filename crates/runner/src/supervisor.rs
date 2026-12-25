@@ -135,6 +135,19 @@ impl Supervisor {
         lock(&self.shared).log.iter().cloned().collect()
     }
 
+    /// Append a studio log line, visible in the app's log view.
+    pub fn studio_log(&self, text: impl Into<String>) {
+        let line = LogLine { ts_ms: now_ms(), stream: LogStream::Studio, text: text.into() };
+        {
+            let mut s = lock(&self.shared);
+            if s.log.len() == LOG_CAPACITY {
+                s.log.pop_front();
+            }
+            s.log.push_back(line.clone());
+        }
+        let _ = self.events.send(RunnerEvent::Log { line });
+    }
+
     async fn call(&self, make: impl FnOnce(Reply) -> Msg) -> Result<(), RunnerError> {
         let (reply, rx) = oneshot::channel();
         self.tx.send(make(reply)).await.map_err(|_| RunnerError::Gone)?;

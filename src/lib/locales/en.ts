@@ -99,6 +99,13 @@ export const en = {
   'settings.toggle.launchAtLogin': 'Open Kanata Studio at login (in the tray)',
   'settings.toggle.closeToTray': 'Closing the window keeps it in the tray',
   'settings.toggle.followActiveLayer': 'Show the layer kanata is on while editing',
+  'settings.toggle.showLayerToast': 'Briefly show the layer kanata switched to on the screen',
+  'settings.external.title': 'Switch layers from other apps',
+  'settings.external.hint':
+    'Run the command below in any other app (Quicker, AutoHotkey, cmd) to switch layers directly: a pure number means the layer position (1 = first in this list), text means the layer name. The desktop toast shows the result.',
+  'settings.external.copy': 'Copy',
+  'settings.external.copied': 'Copied',
+  'settings.external.try': 'Try',
   'settings.cancel': 'Cancel',
   'settings.save': 'Save',
 
@@ -146,8 +153,6 @@ export const en = {
   'panel.nothing': 'nothing',
   'panel.change': 'Change',
   'panel.slotAria': 'When {when}: {what}. Change',
-  'panel.holdLayerHint': 'Or make holding it open a layer',
-  'panel.holdFor': 'Hold for {layer}',
   'panel.tapMs': 'Tap time limit',
   'panel.tapMs.help': 'A press shorter than this counts as a tap.',
   'panel.holdMs': 'Hold time',

@@ -24,6 +24,8 @@ pub struct Settings {
     pub close_to_tray: bool,
     /// Switch the editor to the layer kanata reports as active.
     pub follow_active_layer: bool,
+    /// Briefly show a frameless popup with the layer when kanata switches.
+    pub show_layer_toast: bool,
     /// UI language for the tray and runner texts.
     pub language: Language,
 }
@@ -39,6 +41,7 @@ impl Default for Settings {
             launch_at_login: false,
             close_to_tray: true,
             follow_active_layer: true,
+            show_layer_toast: true,
             language: Language::System,
         }
     }

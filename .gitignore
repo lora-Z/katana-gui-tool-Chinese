@@ -6,3 +6,7 @@ src-tauri/kanata_log.txt
 CLAUDE.md
 TDD.md
 *.tmp
+
+# Claude local config (not committed)
+CLAUDE.local.md
+.claude/

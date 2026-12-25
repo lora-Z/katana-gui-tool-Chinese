@@ -3,6 +3,7 @@
 //! `kanata-studio-runner`.
 
 mod commands;
+mod layer_toast;
 mod settings;
 mod storage;
 mod tray;
@@ -12,7 +13,7 @@ use std::sync::Mutex;
 use kanata_studio_core::Project;
 use kanata_studio_runner::{Options, RunnerEvent, RunnerMode, Supervisor};
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager, RunEvent, WindowEvent};
+use tauri::{AppHandle, Manager, WindowEvent};
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt as _};
 use tauri_specta::{collect_commands, collect_events, Builder, Event as _};
 
@@ -48,8 +49,9 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             commands::get_settings,
             commands::set_settings,
             commands::detect_kanata,
+            commands::get_exe_path,
         ])
-        .events(collect_events![RunnerEventMsg])
+        .events(collect_events![RunnerEventMsg, layer_toast::LayerToastMsg])
 }
 
 pub(crate) fn show_main(app: &AppHandle) {
@@ -57,6 +59,22 @@ pub(crate) fn show_main(app: &AppHandle) {
         let _ = w.show();
         let _ = w.unminimize();
         let _ = w.set_focus();
+    }
+}
+
+/// A second launch of the app: a bare argument switches layers (`kanata
+/// -studio.exe <name|#n>`); without one the running window is focused as before.
+fn handle_second_launch(app: &AppHandle, argv: &[String]) {
+    let target = argv.iter().skip(1).find(|a| !a.starts_with('-'));
+    match target {
+        Some(t) => {
+            let app = app.clone();
+            let t = t.clone();
+            tauri::async_runtime::spawn(async move {
+                commands::switch_from_arg(app, t).await;
+            });
+        }
+        None => show_main(app),
     }
 }
 
@@ -87,6 +105,7 @@ fn forward_runner_events(app: &AppHandle, supervisor: &Supervisor) {
                 Ok(ev) => {
                     if let RunnerEvent::State { state } = &ev {
                         tray::update(&app, state);
+                        layer_toast::update(&app, state);
                     }
                     let _ = RunnerEventMsg(ev).emit(&app);
                 }
@@ -113,7 +132,9 @@ pub fn run() {
 
     let app = tauri::Builder::default()
         // Must be the first plugin: a second launch focuses the running app.
-        .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| show_main(app)))
+        .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+            handle_second_launch(app, &argv);
+        }))
         .plugin(tauri_plugin_autostart::init(
             MacosLauncher::LaunchAgent,
             Some(vec![MINIMIZED_FLAG]),
@@ -137,6 +158,7 @@ pub fn run() {
                 supervisor: supervisor.clone(),
             });
             tray::build(&handle)?;
+            layer_toast::build(&handle)?;
             tray::update(&handle, &supervisor.state());
             forward_runner_events(&handle, &supervisor);
 
@@ -144,6 +166,14 @@ pub fn run() {
                 if let Some(w) = app.get_webview_window("main") {
                     let _ = w.hide();
                 }
+            }
+            // First launch with a layer argument: the app starts, then switches
+            // once kanata's layer list is available.
+            if let Some(target) = std::env::args().skip(1).find(|a| !a.starts_with('-')) {
+                let handle = handle.clone();
+                tauri::async_runtime::spawn(async move {
+                    commands::switch_from_arg(handle, target).await;
+                });
             }
             if start_on_launch {
                 tauri::async_runtime::spawn(async move {
@@ -154,6 +184,10 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            // Only the main window closes; the layer toast lives with the app.
+            if window.label() != "main" {
+                return;
+            }
             if let WindowEvent::CloseRequested { api, .. } = event {
                 let to_tray = window
                     .state::<AppState>()
@@ -161,23 +195,22 @@ pub fn run() {
                     .lock()
                     .map(|s| s.close_to_tray)
                     .unwrap_or(true);
+                // The layer-toast window keeps the event loop alive, so a real
+                // close must quit explicitly instead of relying on the last
+                // window being destroyed.
+                api.prevent_close();
                 if to_tray {
-                    api.prevent_close();
                     let _ = window.hide();
+                } else {
+                    let app = window.app_handle().clone();
+                    tauri::async_runtime::spawn(async move { quit(&app).await });
                 }
             }
         })
         .build(tauri::generate_context!())
         .expect("error while building Kanata Studio");
 
-    app.run(|app, event| {
-        // Last window closed without close-to-tray: stop kanata, then exit.
-        if let RunEvent::ExitRequested { code: None, api, .. } = event {
-            api.prevent_exit();
-            let app = app.clone();
-            tauri::async_runtime::spawn(async move { quit(&app).await });
-        }
-    });
+    app.run(|_, _| {});
 }
 
 #[cfg(test)]

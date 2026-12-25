@@ -37,6 +37,7 @@ export interface Backend {
   settings(): Promise<Settings>;
   setSettings(s: Settings): Promise<Settings>;
   detectKanata(path: string | null): Promise<KanataInfo>;
+  exePath(): Promise<string>;
 }
 
 /** Turns serialized `CommandError`s (`{kind, detail}`) into readable `Error`s. */
@@ -72,6 +73,7 @@ const nativeBackend: Backend = {
   settings: wrap(() => commands.getSettings()),
   setSettings: wrap((s: Settings) => commands.setSettings(s)),
   detectKanata: (path) => commands.detectKanata(path),
+  exePath: wrap(() => commands.getExePath()),
 };
 
 // ---- browser preview ---------------------------------------------------------
@@ -120,6 +122,7 @@ const DEFAULT_SETTINGS: Settings = {
   launchAtLogin: false,
   closeToTray: true,
   followActiveLayer: true,
+  showLayerToast: true,
   language: 'system',
 };
 
@@ -224,6 +227,7 @@ function previewBackend(): Backend {
     settings: async () => ({ ...settings }),
     setSettings: async (s) => ((settings = { ...s }), { ...settings }),
     detectKanata: async () => ({ path: null, version: null, error: 'detection needs the desktop app' }),
+    exePath: async () => 'C:\\Program Files\\Kanata Studio\\kanata-studio.exe',
   };
 }
 

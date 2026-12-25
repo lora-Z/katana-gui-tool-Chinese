@@ -28,10 +28,13 @@ export const commands = {
 	setSettings: (settings: Settings_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Settings_Serialize>("set_settings", { settings }, options),
 	/** Locate kanata (explicit path or `PATH`) and read its version. */
 	detectKanata: (path: string | null, options?: InvokeOptions) => __TAURI_INVOKE<KanataInfo_Serialize>("detect_kanata", { path }, options),
+	/** Full path of the running app, for building external-switch commands. */
+	getExePath: (options?: InvokeOptions) => __TAURI_INVOKE<string>("get_exe_path", undefined, options),
 };
 
 /** Events */
 export const events = {
+	layerToastMsg: makeEvent<LayerToastMsg, LayerToastMsg>("layer-toast-msg"),
 	runnerEventMsg: makeEvent<RunnerEventMsg_Serialize, RunnerEventMsg_Deserialize>("runner-event-msg"),
 };
 
@@ -136,6 +139,11 @@ export type Language =
 "system" | "en" | "zh";
 
 export type Layer = Layer_Serialize | Layer_Deserialize;
+
+/**  Pushed to the popup window whenever a layer switch should be shown. */
+export type LayerToastMsg = {
+	layer: string,
+};
 
 export type Layer_Deserialize = {
 	name: string,
@@ -324,6 +332,8 @@ export type Settings_Deserialize = {
 	closeToTray?: boolean,
 	/**  Switch the editor to the layer kanata reports as active. */
 	followActiveLayer?: boolean,
+	/**  Briefly show a frameless popup with the layer when kanata switches. */
+	showLayerToast?: boolean,
 	/**  UI language for the tray and runner texts. */
 	language?: Language,
 };
@@ -348,6 +358,8 @@ export type Settings_Serialize = {
 	closeToTray: boolean,
 	/**  Switch the editor to the layer kanata reports as active. */
 	followActiveLayer: boolean,
+	/**  Briefly show a frameless popup with the layer when kanata switches. */
+	showLayerToast: boolean,
 	/**  UI language for the tray and runner texts. */
 	language: Language,
 };

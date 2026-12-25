@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "layer-toast",
+  "description": "The layer toast popup only listens for its layer event; showing and hiding the window happens in Rust.",
+  "windows": ["layer-toast"],
+  "permissions": ["core:event:default"]
+}

@@ -1,12 +1,16 @@
 <script lang="ts">
+  import { backend } from '../api';
   import { t, type TKey } from '../i18n.svelte';
   import { runner } from '../runner.svelte';
+  import { studio } from '../state.svelte';
   import { ui } from '../ui.svelte';
   import type { RunnerMode, Settings } from '../types';
 
   let dialog = $state<HTMLDialogElement>();
   let draft = $state<Settings | null>(null);
   let args = $state('');
+  let exePath = $state('');
+  let copied = $state('');
 
   const MODES: { value: RunnerMode; labelKey: TKey; helpKey: TKey }[] = [
     {
@@ -45,19 +49,36 @@
     runner.showSettings = false;
   }
 
+  function switchCommand(name: string) {
+    return `"${exePath}" ${name}`;
+  }
+
+  async function copyCommand(name: string) {
+    await navigator.clipboard.writeText(switchCommand(name));
+    copied = name;
+    setTimeout(() => (copied = ''), 1500);
+  }
+
+  $effect(() => {
+    if (runner.showSettings && !exePath) {
+      void backend.exePath().then((p) => (exePath = p));
+    }
+  });
+
   const field = 'w-full rounded-md border border-border bg-panel-2 px-2 py-1.5 text-sm';
   const toggles = [
     ['startOnLaunch', 'settings.toggle.startOnLaunch'],
     ['launchAtLogin', 'settings.toggle.launchAtLogin'],
     ['closeToTray', 'settings.toggle.closeToTray'],
     ['followActiveLayer', 'settings.toggle.followActiveLayer'],
+    ['showLayerToast', 'settings.toggle.showLayerToast'],
   ] as const;
 </script>
 
 <dialog
   bind:this={dialog}
   aria-labelledby="settings-title"
-  class="m-auto w-[30rem] rounded-2xl border border-border bg-panel p-0 text-fg shadow-2xl backdrop:bg-black/40"
+  class="m-auto max-h-[92vh] w-[45rem] resize overflow-auto rounded-2xl border border-border bg-panel p-0 text-fg shadow-2xl backdrop:bg-black/40"
   onclose={() => (runner.showSettings = false)}
 >
   {#if draft}
@@ -124,6 +145,31 @@
             <input type="checkbox" class="accent-[var(--accent)]" bind:checked={draft[key]} />
             {t(labelKey)}
           </label>
+        {/each}
+      </fieldset>
+
+      <fieldset class="space-y-2">
+        <legend class="mb-1 text-xs font-semibold tracking-wider text-muted uppercase">{t('settings.external.title')}</legend>
+        <p class="text-xs text-muted">{t('settings.external.hint')}</p>
+        {#each studio.project?.layers ?? [] as layer, i (layer.name)}
+          <div class="flex items-center gap-2" aria-label={t('settings.external.title')}>
+            <span class="w-16 shrink-0 truncate text-sm font-medium">{i + 1}. {layer.name}</span>
+            <code class="min-w-0 flex-1 truncate rounded bg-panel-2 px-2 py-1 font-mono text-xs text-muted">{switchCommand(layer.name)}</code>
+            <button
+              type="button"
+              class="shrink-0 rounded-md border border-border px-2 py-1 text-xs hover:border-accent"
+              onclick={() => copyCommand(layer.name)}
+            >
+              {copied === layer.name ? t('settings.external.copied') : t('settings.external.copy')}
+            </button>
+            <button
+              type="button"
+              class="shrink-0 rounded-md border border-border px-2 py-1 text-xs hover:border-accent"
+              onclick={() => runner.changeLayer(layer.name)}
+            >
+              {t('settings.external.try')}
+            </button>
+          </div>
         {/each}
       </fieldset>
 

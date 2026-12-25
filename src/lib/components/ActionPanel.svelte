@@ -108,14 +108,8 @@
 
   function currentTapHold(): Extract<Action, { kind: 'tap-hold' }> {
     if (action?.kind === 'tap-hold') return action;
-    const tap = action && action.kind !== 'transparent' ? action : keyAction(studio.selectedKey ?? 'spc');
-    return {
-      kind: 'tap-hold',
-      tap,
-      hold: { kind: 'layer-while-held', layer: otherLayers[0] ?? layers[0] ?? 'base' },
-      tapMs: 200,
-      holdMs: 200,
-    };
+    const self = keyAction(studio.selectedKey ?? 'spc');
+    return { kind: 'tap-hold', tap: self, hold: self, tapMs: 200, holdMs: 200 };
   }
 
   function selectTab(t: Tab) {
@@ -232,23 +226,6 @@
             </button>
           {/each}
         </div>
-        {#if otherLayers.length}
-          <div>
-            <p class="mb-1.5 text-xs text-muted">{t('panel.holdLayerHint')}</p>
-            <div class="flex flex-wrap gap-1.5">
-              {#each otherLayers as l (l)}
-                {@const on = th?.hold.kind === 'layer-while-held' && th.hold.layer === l}
-                <button
-                  class={on ? btnOn : btn}
-                  aria-pressed={on}
-                  style:box-shadow={`inset 4px 0 0 ${studio.layerColor(l) ?? 'var(--border-strong)'}`}
-                  onclick={() => studio.setAction({ ...currentTapHold(), hold: { kind: 'layer-while-held', layer: l } })}
-                  >{t('panel.holdFor', { layer: l })}</button
-                >
-              {/each}
-            </div>
-          </div>
-        {/if}
         {#if th && ui.advanced}
           {#each [['tapMs', 'panel.tapMs', 'panel.tapMs.help'], ['holdMs', 'panel.holdMs', 'panel.holdMs.help']] as const as [field, labelKey, helpKey] (field)}
             <label class="block text-sm">

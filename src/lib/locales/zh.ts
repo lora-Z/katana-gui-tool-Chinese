@@ -100,6 +100,13 @@ export const zh: Record<TKey, string> = {
   'settings.toggle.launchAtLogin': '登录时启动 Kanata Studio（最小化到托盘）',
   'settings.toggle.closeToTray': '关闭窗口时保留在托盘',
   'settings.toggle.followActiveLayer': '编辑时跟随 kanata 所在的图层',
+  'settings.toggle.showLayerToast': '切换图层时在桌面短暂显示图层名',
+  'settings.external.title': '外部命令切层',
+  'settings.external.hint':
+    '在其他程序（Quicker、AutoHotkey、cmd）里运行下面的命令即可直接切层：纯数字按层序（1 = 列表第一层），文字按层名。切层时会弹出桌面提示。',
+  'settings.external.copy': '复制',
+  'settings.external.copied': '已复制',
+  'settings.external.try': '试一下',
   'settings.cancel': '取消',
   'settings.save': '保存',
 
@@ -147,8 +154,6 @@ export const zh: Record<TKey, string> = {
   'panel.nothing': '无',
   'panel.change': '修改',
   'panel.slotAria': '{when}：{what}。修改',
-  'panel.holdLayerHint': '或者让它按住时进入某个图层',
-  'panel.holdFor': '按住进入 {layer}',
   'panel.tapMs': '点按判定时限',
   'panel.tapMs.help': '短于此时长的按下会被视为点按。',
   'panel.holdMs': '按住判定时长',
