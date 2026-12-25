@@ -1,5 +1,7 @@
 import { Serial } from '@ijprest/kle-serial';
 
+import ansi104 from './layouts/ansi_104.json';
+import ansi75 from './layouts/ansi_75.json';
 import ansiTkl from './layouts/ansi_tkl.json';
 import extras from './layouts/extras.json';
 import mouse5 from './layouts/mouse_5btn.json';
@@ -31,7 +33,7 @@ export interface MouseLayout {
 
 export type Layout = KeyboardLayout | MouseLayout;
 
-interface LayoutFile {
+export interface LayoutFile {
   id: string;
   name: string;
   kind: string;
@@ -66,7 +68,7 @@ function load(file: LayoutFile): Layout {
 }
 
 export const LAYOUTS: ReadonlyMap<string, Layout> = new Map(
-  [ansiTkl, mouse5].map((f) => {
+  [ansiTkl, ansi104, ansi75, mouse5].map((f) => {
     const l = load(f as LayoutFile);
     return [l.id, l] as const;
   }),

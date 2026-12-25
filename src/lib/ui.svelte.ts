@@ -12,19 +12,27 @@ const KEY = 'ks-ui';
 interface Stored {
   mode: Mode;
   tourDone: boolean;
+  /** Id of the keyboard layout shown on the canvas. */
+  canvasId: string;
 }
+
+const DEFAULT_CANVAS = 'ansi_tkl';
 
 function load(): Stored {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const v = JSON.parse(raw) as Partial<Stored>;
-      return { mode: v.mode === 'advanced' ? 'advanced' : 'simple', tourDone: v.tourDone === true };
+      return {
+        mode: v.mode === 'advanced' ? 'advanced' : 'simple',
+        tourDone: v.tourDone === true,
+        canvasId: typeof v.canvasId === 'string' && v.canvasId ? v.canvasId : DEFAULT_CANVAS,
+      };
     }
   } catch {
     /* storage unavailable or corrupt: use defaults */
   }
-  return { mode: 'simple', tourDone: false };
+  return { mode: 'simple', tourDone: false, canvasId: DEFAULT_CANVAS };
 }
 
 class Ui {
@@ -32,6 +40,8 @@ class Ui {
   /** Simple mode hides raw actions, timings, logs and the .kbd view. */
   mode = $state<Mode>(this.#initial.mode);
   tourDone = $state(this.#initial.tourDone);
+  /** Which keyboard layout the canvas shows; the mouse pad is always drawn. */
+  canvasId = $state(this.#initial.canvasId);
   tourOpen = $state(false);
   /** Latest polite announcement for screen readers. */
   message = $state('');
@@ -40,10 +50,18 @@ class Ui {
 
   #save() {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ mode: this.mode, tourDone: this.tourDone }));
+      localStorage.setItem(
+        KEY,
+        JSON.stringify({ mode: this.mode, tourDone: this.tourDone, canvasId: this.canvasId }),
+      );
     } catch {
       /* ignore */
     }
+  }
+
+  setCanvas(id: string) {
+    this.canvasId = id;
+    this.#save();
   }
 
   setMode(mode: Mode) {

@@ -64,6 +64,11 @@ describe('actionText', () => {
   it('orders modifiers consistently', () => {
     expect(actionText({ kind: 'key', name: 'tab', mods: ['shift', 'ctrl'] })).toBe('Ctrl+Shift+Tab');
   });
+
+  it('shows commands as $, truncated when long', () => {
+    expect(actionText({ kind: 'cmd', command: 'start notepad' })).toBe('$ start notepad');
+    expect(actionText({ kind: 'cmd', command: 'a really long command line' })).toBe('$ a really long…');
+  });
 });
 
 describe('key capture mapping', () => {

@@ -76,13 +76,23 @@ export type Action = Action_Serialize | Action_Deserialize;
 
 export type Action_Deserialize = 
 /**  Output a key, optionally with modifiers held. */
-{ kind: "key"; name: string; mods?: Mod[] } | { kind: "tap-hold"; tap: Action_Deserialize; hold: Action_Deserialize; tapMs: number; holdMs: number } | { kind: "layer-while-held"; layer: string } | { kind: "layer-switch"; layer: string } | { kind: "one-shot"; action: Action_Deserialize; timeoutMs: number } | { kind: "macro"; steps: Action_Deserialize[] } | { kind: "alias"; name: string } | { kind: "transparent" } | { kind: "no-op" } | 
+{ kind: "key"; name: string; mods?: Mod[] } | { kind: "tap-hold"; tap: Action_Deserialize; hold: Action_Deserialize; tapMs: number; holdMs: number } | { kind: "layer-while-held"; layer: string } | { kind: "layer-switch"; layer: string } | { kind: "one-shot"; action: Action_Deserialize; timeoutMs: number } | { kind: "macro"; steps: Action_Deserialize[] } | 
+/**
+ *  Run a shell command (kanata's `cmd` action). The string is what the user
+ *  would type in a terminal; rendering wraps it with the platform shell.
+ */
+{ kind: "cmd"; command: string } | { kind: "alias"; name: string } | { kind: "transparent" } | { kind: "no-op" } | 
 /**  Escape hatch for anything the GUI cannot model. Rendered verbatim. */
 { kind: "raw"; text: string };
 
 export type Action_Serialize = 
 /**  Output a key, optionally with modifiers held. */
-{ kind: "key"; name: string; mods: Mod[] } | { kind: "tap-hold"; tap: Action_Serialize; hold: Action_Serialize; tapMs: number; holdMs: number } | { kind: "layer-while-held"; layer: string } | { kind: "layer-switch"; layer: string } | { kind: "one-shot"; action: Action_Serialize; timeoutMs: number } | { kind: "macro"; steps: Action_Serialize[] } | { kind: "alias"; name: string } | { kind: "transparent" } | { kind: "no-op" } | 
+{ kind: "key"; name: string; mods: Mod[] } | { kind: "tap-hold"; tap: Action_Serialize; hold: Action_Serialize; tapMs: number; holdMs: number } | { kind: "layer-while-held"; layer: string } | { kind: "layer-switch"; layer: string } | { kind: "one-shot"; action: Action_Serialize; timeoutMs: number } | { kind: "macro"; steps: Action_Serialize[] } | 
+/**
+ *  Run a shell command (kanata's `cmd` action). The string is what the user
+ *  would type in a terminal; rendering wraps it with the platform shell.
+ */
+{ kind: "cmd"; command: string } | { kind: "alias"; name: string } | { kind: "transparent" } | { kind: "no-op" } | 
 /**  Escape hatch for anything the GUI cannot model. Rendered verbatim. */
 { kind: "raw"; text: string };
 

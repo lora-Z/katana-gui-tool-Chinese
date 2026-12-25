@@ -67,6 +67,16 @@ const CODE_TO_NAME: Record<string, string> = {
   ScrollLock: 'slck', Pause: 'pause', Insert: 'ins', Home: 'home', PageUp: 'pgup',
   Delete: 'del', End: 'end', PageDown: 'pgdn', ArrowUp: 'up', ArrowDown: 'down',
   ArrowLeft: 'left', ArrowRight: 'rght',
+  // Numpad: codes are position-based, so they work with NumLock off too.
+  NumLock: 'nlck', NumpadDivide: 'kp/', NumpadMultiply: 'kp*', NumpadSubtract: 'kp-',
+  NumpadAdd: 'kp+', NumpadEnter: 'kprt', NumpadDecimal: 'kp.',
+  Numpad0: 'kp0', Numpad1: 'kp1', Numpad2: 'kp2', Numpad3: 'kp3', Numpad4: 'kp4',
+  Numpad5: 'kp5', Numpad6: 'kp6', Numpad7: 'kp7', Numpad8: 'kp8', Numpad9: 'kp9',
+  // Dedicated media / browser keys (a knob usually sends the volume ones).
+  VolumeUp: 'volu', VolumeDown: 'vold', VolumeMute: 'mute',
+  MediaPlayPause: 'pp', MediaTrackNext: 'next', MediaTrackPrevious: 'prev',
+  MediaFastForward: 'next', MediaRewind: 'prev',
+  LaunchMail: 'mail', LaunchApp2: 'calc',
 };
 
 export function codeToName(code: string): string | undefined {

@@ -29,6 +29,10 @@
   let slot = $state<Slot>('tap');
   let mods = $state<Mod[]>([]);
   let raw = $state('');
+  let cmd = $state('');
+  /** Mirrors render.rs: a quoted program path spawns directly, else shell. */
+  let cmdMode = $derived(cmd.trim().startsWith('"') ? 'direct' : 'shell');
+  let cmdUnchanged = $derived(action?.kind === 'cmd' && action.command === cmd.trim());
   let tabEls = $state<Record<Tab, HTMLButtonElement | undefined>>({ key: undefined, 'tap-hold': undefined, layer: undefined, more: undefined });
 
   // Follow the selected key's current action.
@@ -46,6 +50,7 @@
     else if (a.kind === 'layer-while-held' || a.kind === 'layer-switch') tab = 'layer';
     else tab = 'more';
     if (a.kind === 'raw') raw = a.text;
+    if (a.kind === 'cmd') cmd = a.command;
   });
 
   const text = (a: Action) => actionText(a, studio.project ?? undefined);
@@ -71,6 +76,11 @@
   });
 
   const keyAction = (k: string, m: Mod[] = []): Action => ({ kind: 'key', name: k, mods: m });
+
+  function applyCmd() {
+    const command = cmd.trim();
+    if (command) void studio.setAction({ kind: 'cmd', command });
+  }
 
   function pickKey(k: string) {
     if (tab === 'key') {
@@ -286,6 +296,45 @@
           <p class="text-xs text-muted">{t('panel.layerExplain')}</p>
         </div>
       {:else}
+        <section class="space-y-2.5 rounded-xl border border-border-strong p-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold">{t('panel.cmd')}</h3>
+            {#if action?.kind === 'cmd'}
+              <span class="rounded-full bg-panel-2 px-2 py-0.5 text-xs text-muted">{t('panel.cmd.set')}</span>
+            {/if}
+          </div>
+          <input
+            class="w-full rounded-lg border border-border-strong bg-panel-2 px-3 py-2.5 font-mono text-xs text-fg"
+            placeholder={t('panel.cmd.placeholder')}
+            aria-describedby="cmd-help-quoted"
+            bind:value={cmd}
+            onkeydown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                applyCmd();
+              }
+            }}
+          />
+          {#if cmd.trim()}
+            <p class="text-xs font-medium text-accent" aria-live="polite">
+              {cmdMode === 'direct' ? t('panel.cmd.mode.direct') : t('panel.cmd.mode.shell')}
+            </p>
+          {/if}
+          <button class="w-full {btnOn}" disabled={!cmd.trim() || cmdUnchanged} onclick={applyCmd}>
+            {t('panel.cmd.use')}
+          </button>
+          <ul class="space-y-1 text-xs text-muted">
+            <li id="cmd-help-quoted" class="flex gap-1.5">
+              <span aria-hidden="true">·</span>
+              <span>{t('panel.cmd.help.quoted')}</span>
+            </li>
+            <li class="flex gap-1.5">
+              <span aria-hidden="true">·</span>
+              <span>{t('panel.cmd.help.shell')}</span>
+            </li>
+          </ul>
+          <p class="text-xs text-muted">{t('panel.cmd.need')}</p>
+        </section>
         <div class="flex flex-wrap gap-1.5">
           <button class={action?.kind === 'no-op' ? btnOn : btn} aria-pressed={action?.kind === 'no-op'} onclick={() => studio.setAction({ kind: 'no-op' })}
             >{t('panel.disable')}</button

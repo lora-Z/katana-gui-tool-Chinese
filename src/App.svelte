@@ -16,7 +16,7 @@
   import Tour from './lib/components/Tour.svelte';
   import { codeToName, keyLabel, mouseButtonToName, wheelToName } from './lib/keys';
   import { i18n, layoutName, t } from './lib/i18n.svelte';
-  import { LAYOUTS } from './lib/layout';
+  import { LAYOUTS, type Layout } from './lib/layout';
   import { runner } from './lib/runner.svelte';
   import { studio } from './lib/state.svelte';
   import { summarize, type KeySummary } from './lib/summary';
@@ -28,6 +28,8 @@
   onMount(async () => {
     await studio.load();
     await runner.init();
+    // The saved layout id may be stale (renamed or from an old version).
+    if (!LAYOUTS.has(ui.canvasId)) ui.setCanvas('ansi_tkl');
     // First launch: show the guided tour once.
     if (!ui.tourDone) ui.startTour();
   });
@@ -41,7 +43,17 @@
     }
   }
 
-  let layouts = $derived((studio.project?.layouts ?? []).map((id) => LAYOUTS.get(id)).filter((l) => l !== undefined));
+  /** The keyboard canvas (one layout) plus the always-present mouse pad. */
+  let layouts = $derived.by(() => {
+    const list: Layout[] = [];
+    const kb = LAYOUTS.get(ui.canvasId) ?? LAYOUTS.get('ansi_tkl');
+    if (kb) list.push(kb);
+    const mouse = LAYOUTS.get('mouse_5btn');
+    if (mouse) list.push(mouse);
+    return list;
+  });
+
+  let canvasLayouts = $derived([...LAYOUTS.values()].filter((l) => l.kind === 'keyboard'));
 
   const summary = (key: string): KeySummary =>
     studio.project ? summarize(studio.project, studio.activeLayer, key) : { main: key, kind: 'default' };
@@ -215,6 +227,24 @@
           <li class="flex items-center gap-1.5"><span class="legend-swatch selected"></span>{t('app.legend.selected')}</li>
           <li class="flex items-center gap-1.5"><span class="legend-swatch pressed"></span>{t('app.legend.pressed')}</li>
         </ul>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="text-xs font-semibold tracking-wider text-muted uppercase" for="canvas-layout">{t('app.canvasLabel')}</label>
+        <select
+          id="canvas-layout"
+          class="rounded-lg border border-border bg-panel-2 px-2 py-1 text-sm"
+          value={ui.canvasId}
+          onchange={(e) => {
+            const id = e.currentTarget.value;
+            ui.setCanvas(id);
+            ui.announce(t('app.canvasChanged', { name: layoutName(id, LAYOUTS.get(id)?.name ?? '') }));
+          }}
+        >
+          {#each canvasLayouts as l (l.id)}
+            <option value={l.id}>{layoutName(l.id, l.name)}</option>
+          {/each}
+        </select>
       </div>
 
       {#each layouts as layout (layout.id)}

@@ -63,6 +63,11 @@ and put it on `PATH`, or set its path in ⚙ Settings. Use a plain build, not a
 starts kanata with the generated config and `--port 127.0.0.1:4039 --no-wait`.
 Every Save (Ctrl+S) validates, writes and reloads.
 
+The *Run a terminal command* action needs the `kanata_cmd_allowed` build of
+kanata (the plain build refuses `cmd` actions). It runs the command through
+the system shell (`cmd.exe /C` on Windows, `sh -c` elsewhere) as the kanata
+process, in kanata's working directory.
+
 Three ways to run kanata, chosen in Settings:
 
 | Mode | Behaviour |

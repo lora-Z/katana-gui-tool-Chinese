@@ -33,6 +33,10 @@ export const en = {
   'app.language': 'Language',
   'app.selectedAnnounce': '{key} selected. Choose what it does in Key settings.',
 
+  // ---- canvas layout picker --------------------------------------------------
+  'app.canvasLabel': 'Layout',
+  'app.canvasChanged': 'Canvas layout: {name}',
+
   // ---- theme toggle ---------------------------------------------------------
   'theme.aria': 'Theme',
   'theme.light': 'Light',
@@ -132,7 +136,7 @@ export const en = {
   'panel.tab.layer': 'Change layer',
   'panel.tab.layer.hint': 'Use this key to reach another layer.',
   'panel.tab.more': 'More',
-  'panel.tab.more.hint': 'Disable the key or reset it.',
+  'panel.tab.more.hint': 'Run a command, disable this key, or reset it.',
   'panel.sends': 'Sends',
   'panel.nothingChosen': 'Nothing chosen yet',
   'panel.chooseKey': 'Choose key…',
@@ -157,6 +161,15 @@ export const en = {
   'panel.custom': 'Custom kanata action',
   'panel.custom.help': "Any action from kanata's config guide. Checked before saving.",
   'panel.custom.use': 'Use custom action',
+  'panel.cmd': 'Run a terminal command',
+  'panel.cmd.placeholder': 'e.g. start notepad',
+  'panel.cmd.use': 'Apply command',
+  'panel.cmd.set': 'Set',
+  'panel.cmd.mode.direct': 'Runs the program directly',
+  'panel.cmd.mode.shell': 'Runs through the system shell',
+  'panel.cmd.help.quoted': '"Program path" arguments — the program starts directly; quote paths that contain spaces.',
+  'panel.cmd.help.shell': 'Commands with && or pipes run through the system shell, as kanata, in its working directory.',
+  'panel.cmd.need': 'Needs a kanata build with cmd support (the cmd_allowed variant).',
   'panel.sentence.normal': '{name} works normally.',
   'panel.sentence.transparent': '{name} works the same as on the base layer.',
   'panel.sentence.key': '{name} sends {what}.',
@@ -226,6 +239,8 @@ export const en = {
   // ---- dynamic texts --------------------------------------------------------
   'summary.macro': 'Macro ({n})',
   'layout.ansi_tkl': 'ANSI TKL (87 keys)',
+  'layout.ansi_104': 'ANSI 104 (104 keys)',
+  'layout.ansi_75': 'ANSI 75% (81 keys)',
   'layout.mouse_5btn': 'Mouse (5 buttons + wheel)',
   'announce.setAction': '{key} now sends {action} on layer {layer}',
   'announce.clearAction': '{key} is back to normal on layer {layer}',

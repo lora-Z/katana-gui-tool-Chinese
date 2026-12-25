@@ -34,6 +34,10 @@ export const zh: Record<TKey, string> = {
   'app.language': '语言',
   'app.selectedAnnounce': '已选中 {key}，可在“按键设置”中选择它的功能。',
 
+  // ---- 画布布局选择器 --------------------------------------------------------
+  'app.canvasLabel': '布局',
+  'app.canvasChanged': '画布布局：{name}',
+
   // ---- 主题切换 -------------------------------------------------------------
   'theme.aria': '主题',
   'theme.light': '浅色',
@@ -133,7 +137,7 @@ export const zh: Record<TKey, string> = {
   'panel.tab.layer': '切换图层',
   'panel.tab.layer.hint': '用这个按键进入其他图层。',
   'panel.tab.more': '更多',
-  'panel.tab.more.hint': '禁用这个按键，或将其重置。',
+  'panel.tab.more.hint': '运行命令、禁用此按键或将其重置。',
   'panel.sends': '发送',
   'panel.nothingChosen': '尚未选择',
   'panel.chooseKey': '选择按键…',
@@ -158,6 +162,15 @@ export const zh: Record<TKey, string> = {
   'panel.custom': '自定义 kanata 动作',
   'panel.custom.help': '可以是 kanata 配置指南中的任意动作，保存前会先校验。',
   'panel.custom.use': '使用自定义动作',
+  'panel.cmd': '运行终端命令',
+  'panel.cmd.placeholder': '例如：start notepad',
+  'panel.cmd.use': '应用命令',
+  'panel.cmd.set': '已设置',
+  'panel.cmd.mode.direct': '执行方式：直接启动程序',
+  'panel.cmd.mode.shell': '执行方式：经系统 shell（Windows 为 cmd.exe /C）',
+  'panel.cmd.help.quoted': '“程序路径” 参数 → 直接启动程序；路径带空格时用引号包住。',
+  'panel.cmd.help.shell': '含 &&、管道等 → 经系统 shell 执行，以 kanata 的身份和工作目录运行。',
+  'panel.cmd.need': '需要带 cmd 支持的 kanata（cmd_allowed 版本）。',
   'panel.sentence.normal': '{name} 保持默认功能。',
   'panel.sentence.transparent': '{name} 与基础层的功能相同。',
   'panel.sentence.key': '{name} 会发送 {what}。',
@@ -227,6 +240,8 @@ export const zh: Record<TKey, string> = {
   // ---- 动态文案 -------------------------------------------------------------
   'summary.macro': '宏（{n}）',
   'layout.ansi_tkl': 'ANSI TKL（87 键）',
+  'layout.ansi_104': 'ANSI 104（104 键）',
+  'layout.ansi_75': 'ANSI 75%（81 键）',
   'layout.mouse_5btn': '鼠标（5 键 + 滚轮）',
   'announce.setAction': '{key} 在 {layer} 层现在会发送 {action}',
   'announce.clearAction': '{key} 在 {layer} 层已恢复默认',

@@ -90,6 +90,11 @@ pub enum Action {
     Macro {
         steps: Vec<Action>,
     },
+    /// Run a shell command (kanata's `cmd` action). The string is what the user
+    /// would type in a terminal; rendering wraps it with the platform shell.
+    Cmd {
+        command: String,
+    },
     Alias {
         name: String,
     },

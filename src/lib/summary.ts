@@ -31,6 +31,10 @@ export function actionText(a: Action, project?: Project): string {
       return `1× ${actionText(a.action, project)}`;
     case 'macro':
       return t('summary.macro', { n: a.steps.length });
+    case 'cmd': {
+      const c = a.command.length > 13 ? `${a.command.slice(0, 13)}…` : a.command;
+      return `$ ${c}`;
+    }
     case 'alias': {
       const target = project?.aliases[a.name];
       return target ? actionText(target, project) : `@${a.name}`;
